@@ -1,8 +1,20 @@
 DESCRIBE raw.jobs.raw_job_postings;
 
-SELECT COUNT(*) AS row_count, 'job_skills' AS view_name FROM dev.default_staging.stg_job_skills
+SELECT COUNT(*) AS row_count, 'job_skills' AS view_name FROM dev.staging.stg_job_skills
 UNION ALL
-SELECT COUNT(*), 'job_postings' FROM dev.default_staging.stg_job_postings;
+SELECT COUNT(*), 'job_postings' FROM dev.staging.stg_job_postings
+UNION ALL
+SELECT COUNT(*), 'postings_w_skill' FROM dev.intermediate.int_skill_observations
+UNION ALL
+SELECT COUNT(*), 'fct_job_postings' FROM dev.marts.fct_job_postings
+UNION ALL
+SELECT COUNT(DISTINCT job_id), 'unique_jobs' FROM dev.marts.fct_job_postings
+UNION ALL
+SELECT COUNT(*), 'dim_company' FROM dev.marts.dim_company
+UNION ALL
+SELECT COUNT(*), 'dim_skill' FROM dev.marts.dim_skill
+UNION ALL
+SELECT COUNT(*), 'bridge_job_skills' FROM dev.marts.bridge_job_skills;
 
 SELECT column_name, comment
 FROM dev.information_schema.columns;
