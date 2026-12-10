@@ -6,8 +6,14 @@ models:
     columns:
       - name: job_id
         description: The scraper's posting id. Not unique at this grain - one row per posting per scrape day.
+        data_tests:
+          - not_null
       - name: search_term
         description: The role the scraper searched for; three values by construction.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['Data Engineer', 'Data Scientist', 'Data Analyst']
       - name: search_date
         description: Scrape day.
       - name: searched_at
@@ -24,6 +30,12 @@ models:
         description: Posting platform (job_via with the 'via ' scraper artifact stripped, ~6.3k rows).
       - name: job_schedule_type
         description: As scraped; 12,252 nulls stay null - documented, not fixed.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['Part-time', 'Full-time', 'Contractor', 'Internship']
+              config:
+                severity: warn
       - name: job_work_from_home
         description: True when the posting is flagged remote.
       - name: job_posted_at
@@ -32,8 +44,12 @@ models:
         description: Raw salary text, unparsed for now.
       - name: salary_min
         description: Lower bound parsed from salary text (or the single value if no range).
+        data_tests:
+          - non_negative
       - name: salary_max
         description: Upper bound parsed from salary text (or the single value if no range).
+        data_tests:
+          - non_negative
       - name: salary_avg
         description: Midpoint average of salary_min and salary_max.
       - name: salary_period
@@ -61,3 +77,19 @@ models:
         description: Skill key; the human-readable text rides in skill_keyword.
       - name: skill_name
         description: Skill text as extracted, trimmed.
+
+unit_tests:
+  - name: test_parse_salary_shape
+    description: "This handles a range, a single value, and no salary at all"
+    model: stg_job_postings
+    given:
+      - input: source('jobs', 'raw_job_postings')
+        rows:
+        - {job_id: 1, job_salary: "100K–186K a year"}
+        - {job_id: 2, job_salary: "32.50 an hour"}
+        - {job_id: 3, job_salary: null}
+    expect:
+      rows:
+        - {job_id: 1, salary_min: 100000, salary_max: 186000}
+        - {job_id: 2, salary_min: 32.5, salary_max: 32.5}
+        - {job_id: 3, salary_min: null, salary_max: null}
