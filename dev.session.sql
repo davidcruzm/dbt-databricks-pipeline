@@ -41,3 +41,12 @@ FROM dev.staging.stg_job_postings
 WHERE salary_period = 'year'
     AND COALESCE(salary_max, salary_min) >= 1000000
     AND salary_currency = 'USD'
+
+SELECT
+    company_name,
+    COUNT(DISTINCT job_id) AS jobs_changed
+FROM 
+    dev.snapshots.job_postings_snapshot
+WHERE dbt_valid_to IS NOT NULL
+GROUP BY company_name
+ORDER BY jobs_changed DESC
