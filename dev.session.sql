@@ -50,3 +50,13 @@ FROM
 WHERE dbt_valid_to IS NOT NULL
 GROUP BY company_name
 ORDER BY jobs_changed DESC
+
+SELECT
+    operation,
+    operationmetrics['numOutputRows'] AS row_written,
+    operationmetrics['numSourceRows'] AS rows_merged_in,
+    operationmetrics['numTargetRowsUpdated'] AS rows_updated,
+    operationmetrics['numTargetRowsInserted'] AS rows_inserted
+FROM (DESCRIBE HISTORY dev.marts.fct_job_postings)
+WHERE operation IN ('CREATE OR REPLACE TABLE AS SELECT', 'MERGE')
+ORDER BY version DESC
