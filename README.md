@@ -21,7 +21,7 @@ A production dbt pipeline on **Databricks** over 843,097 raw job-postings scrape
 | **Analyses** | questions, kept next to the models that answer them | [`analytics/analyses/`](analytics/analyses/) | 
 
 ## The dbt Pipeline
-Raw scrapes flow through the medallion layers - raw -> staging -> intermediate -> the star-schema marts - while snapshots capture history off staging. The lineage graph below is every model dbt builds:
+Raw scrapes flow through the medallion layers - raw -> staging -> intermediate -> the star-schema marts - while snapshots capture history off staging. The lineage graph below is those relevant to the fact table build:
 
 ![dbt lineage graph](img/lineage.png)
 
@@ -70,7 +70,7 @@ The marts keep each job's **latest** scrape - the snapshot table keeps **every v
 
 Structure, tests, and column descriptions were written along the way - the docs site is a rendering of work already done:
 
-**->[github.com/davidcruzm/dbt-databricks-pipeline](https://github.com/davidcruzm/dbt-databricks-pipeline)**
+**->[davidcruzm.github.io/dbt-databricks-pipeline](https://davidcruzm.github.io/dbt-databricks-pipeline/)**
 
 The site shows:
 
